@@ -1,0 +1,48 @@
+KREDIT ASET RIOT CLASH 3D
+
+Sosok peserta dan penonton (assets/orang/)
+  Microsoft Rocketbox Avatar Library, https://github.com/microsoft/Microsoft-Rocketbox
+  Copyright (c) Microsoft Corporation. Lisensi MIT (teks lengkap di bawah).
+  Diubah: jumlah poligon dikurangi, tekstur diperkecil, warna kulit, rambut, dan mata disesuaikan,
+  warna baju dan kerudung diganti saat tampil.
+
+Gerakan (assets/gerak.bin)
+  The data used in this project was obtained from mocap.cs.cmu.edu.
+  The database was created with funding from NSF EIA-0196217.
+  Konversi BVH oleh Bruce Hahne (cgspeed). Diubah: dipotong dan dipasang ke rangka Rocketbox.
+  Sebagian gerakan: Universal Animation Library 1 dan 2 oleh Quaternius (https://quaternius.com), CC0,
+  serta animasi Microsoft Rocketbox (MIT).
+
+Suara (assets/suara/)
+  Rekaman koleksi USC Cinema / Sunset Editorial di Internet Archive (https://archive.org), CC0:
+  Red_Library_Fights, GOLD_TAPE_24_Body_Falls, GOLD_TAPE_39_Miscellaneous,
+  Red_Library_Voices_Men_2, Red_Library_Crowds_Men, Red_Library_Crowds_Sports.
+  Suara penonton lain dipakai bersama Balapan Kuda 3D, lihat ../3d/CREDITS.md.
+
+Aula dan lantai (assets/aula*, assets/lantai*)
+  "Events Hall Interior" dan "Concrete Floor", Poly Haven (https://polyhaven.com), CC0.
+
+three.js r188 (../3d/vendor/): MIT.
+
+----------------------------------------------------------------
+MIT License (Microsoft Rocketbox)
+
+Copyright (c) Microsoft Corporation.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

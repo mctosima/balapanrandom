@@ -55,11 +55,12 @@ const initials = s => s.split(/\s+/).filter(Boolean).slice(0, 2).map(w => [...w]
 
 const S = { duration: 20, winners: 1, sound: true, mode: 'race' };
 const effDur = () => Math.max(MODES[S.mode].minDur, S.duration);
-// the 3D race lives on its own page and shares the saved names and settings
+// each 3D mode lives on its own page and shares the saved names and settings
 const HAS_3D = (() => { try { return !!document.createElement('canvas').getContext('webgl2') && HTMLScriptElement.supports('importmap'); } catch (e) { return false; } })();
-const url3d = () => { const n = parseNames(); return '3d/' + (n.length ? '#n=' + encodeURIComponent(n.join('|')) : ''); };
+const PAGES = { race3d: '3d/', riot3d: 'riot3d/' };
+const url3d = m => { const n = parseNames(); return PAGES[m] + (n.length ? '#n=' + encodeURIComponent(n.join('|')) : ''); };
 const NO_3D = 'Peramban ini tidak mendukung 3D. Silakan pakai metode lain.';
-let last3d = false;
+let last3d = '';                                             // 3D mode used most recently, if any
 let roster = [];
 let usedBefore = false;
 
@@ -111,7 +112,7 @@ const fanfare = () =>[523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 
 /* ================= persistence ================= */
 const elNames = $('#names');
 function save() {
-  try { localStorage.setItem(STORE, JSON.stringify({ ...JSON.parse(localStorage.getItem(STORE) || '{}'), names: elNames.value, ...S, ...(last3d && { mode: 'race3d' }) })); } catch (e) {}
+  try { localStorage.setItem(STORE, JSON.stringify({ ...JSON.parse(localStorage.getItem(STORE) || '{}'), names: elNames.value, ...S, ...(last3d && { mode: last3d }) })); } catch (e) {}
 }
 function load() {
   try {
@@ -122,7 +123,7 @@ function load() {
       S.winners = clamp(+d.winners || 1, 1, 10);
       S.sound = d.sound !== false;
       if (MODES[d.mode]) { S.mode = d.mode; usedBefore = true; }
-      if (d.mode === 'race3d') last3d = usedBefore = true;
+      if (PAGES[d.mode]) { last3d = d.mode; usedBefore = true; }
     }
   } catch (e) {}
   // shared links: #n=Budi|Siti (old) or #m=riot&n=Budi|Siti
@@ -130,7 +131,7 @@ function load() {
   if (location.hash.length > 1) {
     const p = new URLSearchParams(location.hash.slice(1)), n = p.get('n'), m = p.get('m');
     if (n) elNames.value = n.split('|').join('\n');
-    if (MODES[m] || m === 'race3d') linkMode = m;
+    if (MODES[m] || PAGES[m]) linkMode = m;
     if (n || m) history.replaceState(null, '', location.pathname + location.search);
   }
   return linkMode;
@@ -144,7 +145,7 @@ function show(name) {
   draftToken++;
   for (const k in screens) screens[k].hidden = k !== name;
   if (name !== 'race' && document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  if (name === 'mode') document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('last', usedBefore && c.dataset.mode === (last3d ? 'race3d' : S.mode)));
+  if (name === 'mode') document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('last', usedBefore && c.dataset.mode === (last3d || S.mode)));
   window.scrollTo(0, 0);
 }
 document.addEventListener('click', e => {
@@ -152,10 +153,10 @@ document.addEventListener('click', e => {
   if (b) show(b.dataset.go);
 });
 document.querySelectorAll('.mode-card').forEach(c => c.onclick = () => {
-  const to3d = c.dataset.mode === 'race3d';
+  const to3d = PAGES[c.dataset.mode] ? c.dataset.mode : '';
   if (to3d && !HAS_3D) return toast(NO_3D);
   usedBefore = true; last3d = to3d;
-  if (to3d) { save(); location.href = url3d(); return; }
+  if (to3d) { save(); location.href = url3d(to3d); return; }
   S.mode = c.dataset.mode;
   save(); refreshSetup(); show('setup');
   elNames.focus({ preventScroll: true });
@@ -1259,8 +1260,8 @@ function confetti() {
 
 /* ================= boot ================= */
 const linkMode = load();
-const to3d = linkMode === 'race3d';
-if (linkMode && !to3d) { S.mode = linkMode; last3d = false; }
+const to3d = PAGES[linkMode] ? linkMode : '';
+if (linkMode && !to3d) { S.mode = linkMode; last3d = ''; }
 refreshSetup();
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); });      // names may have changed on the 3D page
 
@@ -1275,6 +1276,6 @@ if (tes) {
   else if (tes === 'riothasil') { S.mode = 'riot'; startRiot(); skipRiot(); }
   else if (tes === 'setup') show('setup');
   else show('mode');
-} else if (to3d && HAS_3D) location.replace(url3d());
+} else if (to3d && HAS_3D) location.replace(url3d(to3d));
 else { show(linkMode && !to3d ? 'setup' : 'mode'); if (to3d) toast(NO_3D); }
 })();

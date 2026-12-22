@@ -1,0 +1,21 @@
+/* Only what differs from the horse race; everything else comes from ../3d/style.css */
+.field { background: #14171c; }
+select.btn { padding-right: 8px; }
+.board li.out { color: var(--on-night); }
+.board li.out .sw { opacity: .45; }
+body[data-state=run] .board li:not(.out) { cursor: pointer; }
+.board li.follow { background: rgba(255,255,255,.16); }
+/* man or woman, one row per participant */
+.sk-open, .sk-bulk button { font: inherit; font-size: clamp(14px, 1.8vh, 18px); border: 0; background: none; color: #fff; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 32px; padding: 4px 0; }
+.sk-open { align-self: flex-start; }
+.sosok { flex: 1; min-height: 150px; display: flex; flex-direction: column; }
+.sosok[hidden] { display: none; }
+.sk-bulk { display: flex; justify-content: space-between; gap: 10px; margin: 0; }
+.sosok ul { flex: 1; min-height: 0; margin: 4px 0 0; padding: 0; list-style: none; overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--on-night) transparent; border-top: 1px solid rgba(255,255,255,.18); }
+.sosok li { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+.sk-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: clamp(15px, 2vh, 21px); }
+.sk-n small { display: block; font-weight: 400; font-size: 12px; color: var(--on-night); }
+.sosok li button { flex: none; font: inherit; font-size: 14px; min-height: 36px; padding: 4px 9px; border: 1px solid rgba(255,255,255,.35); background: none; color: var(--on-night); cursor: pointer; }
+.sosok li button:first-of-type { border-radius: 4px 0 0 4px; }
+.sosok li button:last-of-type { border-radius: 0 4px 4px 0; margin-left: -9px; }
+.sosok li button[aria-pressed=true] { background: #fff; border-color: #fff; color: var(--night); font-weight: 700; }

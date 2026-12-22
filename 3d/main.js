@@ -486,7 +486,7 @@ function frame(now) {
 refresh(); new ResizeObserver(resize).observe(field);
 document.fonts?.load('700 20px "Google Sans Flex"').catch(() => {});
 loadAssets().then(() => { ready = true; toGrid(); refresh(); requestAnimationFrame(frame); if (Q.has('mulai')) start(); })
-  .then(() => snd.preload())
+  .then(() => { const f = k => `assets/suara/${k}.mp3`; return snd.preload({ ramai: [f('ramai'), 9.9], sorak: [f('sorak'), 21], gemuruh: [f('gemuruh'), 16.5], derap: [f('derap'), 12.8] }, Object.fromEntries(['finis', 'jatuh', 'kaget', 'ringkik', 'tepuk'].map(k => [k, f(k)]))); })
   .catch(e => { console.error(e); $('#err').textContent = 'Arena 3D gagal dimuat. Periksa koneksi, lalu muat ulang halaman.'; });
 // test hooks, only with ?uji
 if (Q.has('uji')) {
