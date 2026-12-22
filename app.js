@@ -55,9 +55,11 @@ const initials = s => s.split(/\s+/).filter(Boolean).slice(0, 2).map(w => [...w]
 
 const S = { duration: 20, winners: 1, sound: true, mode: 'race' };
 const effDur = () => Math.max(MODES[S.mode].minDur, S.duration);
-// The race runs in 3D on its own page (3d/). The animal race below is only the fallback for browsers without WebGL 2.
+// the 3D race lives on its own page and shares the saved names and settings
 const HAS_3D = (() => { try { return !!document.createElement('canvas').getContext('webgl2') && HTMLScriptElement.supports('importmap'); } catch (e) { return false; } })();
 const url3d = () => { const n = parseNames(); return '3d/' + (n.length ? '#n=' + encodeURIComponent(n.join('|')) : ''); };
+const NO_3D = 'Peramban ini tidak mendukung 3D. Silakan pakai metode lain.';
+let last3d = false;
 let roster = [];
 let usedBefore = false;
 
@@ -109,7 +111,7 @@ const fanfare = () =>[523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 
 /* ================= persistence ================= */
 const elNames = $('#names');
 function save() {
-  try { localStorage.setItem(STORE, JSON.stringify({ ...JSON.parse(localStorage.getItem(STORE) || '{}'), names: elNames.value, ...S })); } catch (e) {}
+  try { localStorage.setItem(STORE, JSON.stringify({ ...JSON.parse(localStorage.getItem(STORE) || '{}'), names: elNames.value, ...S, ...(last3d && { mode: 'race3d' }) })); } catch (e) {}
 }
 function load() {
   try {
@@ -120,6 +122,7 @@ function load() {
       S.winners = clamp(+d.winners || 1, 1, 10);
       S.sound = d.sound !== false;
       if (MODES[d.mode]) { S.mode = d.mode; usedBefore = true; }
+      if (d.mode === 'race3d') last3d = usedBefore = true;
     }
   } catch (e) {}
   // shared links: #n=Budi|Siti (old) or #m=riot&n=Budi|Siti
@@ -127,7 +130,7 @@ function load() {
   if (location.hash.length > 1) {
     const p = new URLSearchParams(location.hash.slice(1)), n = p.get('n'), m = p.get('m');
     if (n) elNames.value = n.split('|').join('\n');
-    if (MODES[m]) linkMode = m;
+    if (MODES[m] || m === 'race3d') linkMode = m;
     if (n || m) history.replaceState(null, '', location.pathname + location.search);
   }
   return linkMode;
@@ -141,7 +144,7 @@ function show(name) {
   draftToken++;
   for (const k in screens) screens[k].hidden = k !== name;
   if (name !== 'race' && document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  if (name === 'mode') document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('last', usedBefore && c.dataset.mode === S.mode));
+  if (name === 'mode') document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('last', usedBefore && c.dataset.mode === (last3d ? 'race3d' : S.mode)));
   window.scrollTo(0, 0);
 }
 document.addEventListener('click', e => {
@@ -149,10 +152,12 @@ document.addEventListener('click', e => {
   if (b) show(b.dataset.go);
 });
 document.querySelectorAll('.mode-card').forEach(c => c.onclick = () => {
-  S.mode = c.dataset.mode; usedBefore = true;
-  save();
-  if (S.mode === 'race' && HAS_3D) { location.href = url3d(); return; }
-  refreshSetup(); show('setup');
+  const to3d = c.dataset.mode === 'race3d';
+  if (to3d && !HAS_3D) return toast(NO_3D);
+  usedBefore = true; last3d = to3d;
+  if (to3d) { save(); location.href = url3d(); return; }
+  S.mode = c.dataset.mode;
+  save(); refreshSetup(); show('setup');
   elNames.focus({ preventScroll: true });
 });
 
@@ -1254,12 +1259,9 @@ function confetti() {
 
 /* ================= boot ================= */
 const linkMode = load();
-if (linkMode) S.mode = linkMode;
+const to3d = linkMode === 'race3d';
+if (linkMode && !to3d) { S.mode = linkMode; last3d = false; }
 refreshSetup();
-if (!HAS_3D) {
-  const c = $('.mode-card[data-mode=race]');
-  c.querySelector('.mc-title').textContent = MODES.race.name; c.querySelector('.mc-text').textContent = MODES.race.lead; c.querySelector('.mc-meta').textContent = '2–200 peserta · 5–60 detik';
-}
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); });      // names may have changed on the 3D page
 
 // ?tes=draft|race|hasil|riot|duel|riothasil — quick visual check with sample names
@@ -1273,6 +1275,6 @@ if (tes) {
   else if (tes === 'riothasil') { S.mode = 'riot'; startRiot(); skipRiot(); }
   else if (tes === 'setup') show('setup');
   else show('mode');
-} else if (linkMode === 'race' && HAS_3D) location.replace(url3d());
-else show(linkMode ? 'setup' : 'mode');
+} else if (to3d && HAS_3D) location.replace(url3d());
+else { show(linkMode && !to3d ? 'setup' : 'mode'); if (to3d) toast(NO_3D); }
 })();

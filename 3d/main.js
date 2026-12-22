@@ -23,7 +23,7 @@ const SILKS = ['#d3241b','#f4f4f0','#1457b8','#f2c21a','#14803c','#101418','#7a2
 const COATS = ['#ffffff','#8d7468','#4a4040','#ffd9a8','#c9a084','#6b5148'];      // multiplied over the bay coat
 
 /* ================= settings ================= */
-const S = { names: '', duration: 20, winners: 1, sound: true, fall: 'kadang', mode: 'race' };
+const S = { names: '', duration: 20, winners: 1, sound: true, fall: 'kadang', mode: 'race3d' };
 let raw = {};
 try { raw = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) {}
 S.names = raw.names || SAMPLE.join('\n');
@@ -31,7 +31,7 @@ S.duration = clamp(+raw.duration || 20, 10, 60); S.winners = clamp(+raw.winners 
 // names from the start page or a shared link: #n=Budi|Siti
 const linked = new URLSearchParams(location.hash.slice(1)).get('n');
 if (linked) S.names = linked.split('|').join('\n');
-if (!document.createElement('canvas').getContext('webgl2')) { location.replace('../#m=race&n=' + encodeURIComponent(S.names.split('\n').filter(Boolean).join('|'))); throw new Error('WebGL 2 tidak tersedia'); }
+if (!document.createElement('canvas').getContext('webgl2')) { location.replace('../#m=race3d&n=' + encodeURIComponent(S.names.split('\n').filter(Boolean).join('|'))); throw new Error('WebGL 2 tidak tersedia'); }
 if (linked) history.replaceState(null, '', location.pathname + location.search);
 if (Q.get('jatuh')) S.fall = Q.get('jatuh');
 if (Q.get('n')) S.names = Array.from({ length: clamp(+Q.get('n') || 12, 2, MAX_N) }, (_, i) => SAMPLE[i % 12] + (i > 11 ? ' ' + (i + 1) : '')).join('\n');
@@ -447,7 +447,7 @@ function refresh() {
 $('#names').oninput = e => { S.names = e.target.value; save(); refresh(); clearTimeout(rebuild); rebuild = setTimeout(() => { if (ready && document.body.dataset.state === 'setup') toGrid(); }, 700); };
 $('#dur').oninput = e => { S.duration = +e.target.value; save(); refresh(); };
 $('#btnShare').onclick = async e => {
-  const b = e.currentTarget, url = new URL('../', location.href).href.split(/[?#]/)[0] + '#m=race&n=' + encodeURIComponent(parseNames().join('|'));
+  const b = e.currentTarget, url = new URL('../', location.href).href.split(/[?#]/)[0] + '#m=race3d&n=' + encodeURIComponent(parseNames().join('|'));
   try { await navigator.clipboard.writeText(url); b.textContent = 'Tautan disalin'; setTimeout(() => b.textContent = 'Salin tautan', 1800); } catch (err) { prompt('Salin tautan ini:', url); }
 };
 $('#fall').onchange = e => { S.fall = e.target.value; save(); };
