@@ -55,6 +55,9 @@ const initials = s => s.split(/\s+/).filter(Boolean).slice(0, 2).map(w => [...w]
 
 const S = { duration: 20, winners: 1, sound: true, mode: 'race' };
 const effDur = () => Math.max(MODES[S.mode].minDur, S.duration);
+// The race runs in 3D on its own page (3d/). The animal race below is only the fallback for browsers without WebGL 2.
+const HAS_3D = (() => { try { return !!document.createElement('canvas').getContext('webgl2') && HTMLScriptElement.supports('importmap'); } catch (e) { return false; } })();
+const url3d = () => { const n = parseNames(); return '3d/' + (n.length ? '#n=' + encodeURIComponent(n.join('|')) : ''); };
 let roster = [];
 let usedBefore = false;
 
@@ -106,7 +109,7 @@ const fanfare = () =>[523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 
 /* ================= persistence ================= */
 const elNames = $('#names');
 function save() {
-  try { localStorage.setItem(STORE, JSON.stringify({ names: elNames.value, ...S })); } catch (e) {}
+  try { localStorage.setItem(STORE, JSON.stringify({ ...JSON.parse(localStorage.getItem(STORE) || '{}'), names: elNames.value, ...S })); } catch (e) {}
 }
 function load() {
   try {
@@ -147,7 +150,9 @@ document.addEventListener('click', e => {
 });
 document.querySelectorAll('.mode-card').forEach(c => c.onclick = () => {
   S.mode = c.dataset.mode; usedBefore = true;
-  save(); refreshSetup(); show('setup');
+  save();
+  if (S.mode === 'race' && HAS_3D) { location.href = url3d(); return; }
+  refreshSetup(); show('setup');
   elNames.focus({ preventScroll: true });
 });
 
@@ -1251,6 +1256,11 @@ function confetti() {
 const linkMode = load();
 if (linkMode) S.mode = linkMode;
 refreshSetup();
+if (!HAS_3D) {
+  const c = $('.mode-card[data-mode=race]');
+  c.querySelector('.mc-title').textContent = MODES.race.name; c.querySelector('.mc-text').textContent = MODES.race.lead; c.querySelector('.mc-meta').textContent = '2–200 peserta · 5–60 detik';
+}
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });      // names may have changed on the 3D page
 
 // ?tes=draft|race|hasil|riot|duel|riothasil — quick visual check with sample names
 const tes = new URLSearchParams(location.search).get('tes');
@@ -1263,5 +1273,6 @@ if (tes) {
   else if (tes === 'riothasil') { S.mode = 'riot'; startRiot(); skipRiot(); }
   else if (tes === 'setup') show('setup');
   else show('mode');
-} else show(linkMode ? 'setup' : 'mode');
+} else if (linkMode === 'race' && HAS_3D) location.replace(url3d());
+else show(linkMode ? 'setup' : 'mode');
 })();
